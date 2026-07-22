@@ -36,13 +36,15 @@ export function ProfileGate({
   const allowed = appProfile ? allow.includes(appProfile) : false;
 
   useEffect(() => {
-    if (isLoading) return;
+    // Wait until session hydrate finishes and profile is known.
+    // A null profile before restore must not be treated as forbidden (full reload race).
+    if (isLoading || !appProfile) return;
     if (!allowed) {
       router.replace(redirectTo);
     }
-  }, [allowed, isLoading, redirectTo, router]);
+  }, [allowed, appProfile, isLoading, redirectTo, router]);
 
-  if (isLoading || !allowed) {
+  if (isLoading || !appProfile || !allowed) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <Spinner />

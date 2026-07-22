@@ -2,6 +2,8 @@
 
 import { useMemo } from 'react';
 
+import Link from 'next/link';
+
 import { EmptyState, LoadingSkeleton, MetricCard, MetricSkeleton, StatusBadge } from '@/components/composites';
 import {
   deriveOrdersMetrics,
@@ -81,12 +83,12 @@ export function AdminDashboard({ partnersHref, getPartnerDetailHref }: AdminDash
         </div>
         <div className="flex gap-2">
           <InviteFlow />
-          <a
+          <Link
             className="bg-default-100 hover:bg-default-200 inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-medium"
             href={partnersHref}
           >
             Ver Partners
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -123,12 +125,12 @@ export function AdminDashboard({ partnersHref, getPartnerDetailHref }: AdminDash
                 </div>
                 <div className="flex items-center gap-3">
                   <StatusBadge status={partner.status} />
-                  <a
+                  <Link
                     className="text-sm font-medium underline-offset-2 hover:underline"
                     href={getPartnerDetailHref(partner.id)}
                   >
                     Detalhes
-                  </a>
+                  </Link>
                 </div>
               </li>
             ))}

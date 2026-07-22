@@ -52,12 +52,14 @@ const SessionProvider: React.FC<SessionProviderProps> = ({ children }) => {
   const user = useAppSelector(sessionSelectors.selectSession);
   const isAuthenticated = useAppSelector(sessionSelectors.selectIsAuthenticated);
   const appProfile = useAppSelector(sessionSelectors.selectAppProfile);
+  const sessionLoading = useAppSelector(sessionSelectors.selectIsLoading);
   const token = getAuthCookie();
   const sessionInitStarted = useRef(false);
   const isPublic = matchesPath(pathname, PUBLIC_PATHS);
   const shouldRedirectHome = matchesPath(pathname, AUTH_HOME_REDIRECT_PATHS);
 
-  const [getSession, { isLoading: getSessionLoading }] = useLazyGetSessionQuery();
+  const [getSession, { isLoading: getSessionLoading, isFetching: getSessionFetching }] =
+    useLazyGetSessionQuery();
 
   const onSignOut = useCallback(() => {
     removeAuthCookie();
@@ -78,6 +80,7 @@ const SessionProvider: React.FC<SessionProviderProps> = ({ children }) => {
     const result = await getSession();
     if (!('error' in result) || !result.error) return;
 
+    dispatch(setLoading(false));
     const error = result.error as FetchBaseQueryError;
     if (error.status === 401) onSignOut();
   }, [dispatch, getSession, isPublic, onSignOut, router, shouldRedirectHome]);
@@ -102,7 +105,7 @@ const SessionProvider: React.FC<SessionProviderProps> = ({ children }) => {
     <SessionContext.Provider
       value={{
         onSignOut,
-        isLoading: getSessionLoading,
+        isLoading: sessionLoading || getSessionLoading || getSessionFetching,
         user,
         appProfile,
         isAuthenticated,
